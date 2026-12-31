@@ -1,51 +1,42 @@
-name: CMake on a single platform
+name: Windows TUI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
 
-env:
-  # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
-  BUILD_TYPE: Release
+permissions:
+  contents: read
 
 jobs:
   build:
-    # Runs on Windows platform
     runs-on: windows-latest
-
     steps:
-    # Step 1: Check out the code from the repository
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
-    # Step 2: Install necessary dependencies
-    - name: Install Dependencies
-      run: |
-        choco install cmake
-        choco install ninja  # If using Ninja generator, you can adjust based on your needs
+      - name: Configure
+        run: cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS_RELEASE=-O2 -DNDEBUG"
 
-    # Step 3: Configure CMake (use the 'build' directory)
-    - name: Configure CMake
-      run: cmake -B ${{github.workspace}}/build -S ${{github.workspace}} -G "Ninja" -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}}
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
 
-    # Step 4: Build your project using CMake
-    - name: Build
-      run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
+      - name: Test campaign and game data
+        run: ctest --test-dir build --build-config Release --no-tests=error --output-on-failure
 
-# Step 5: Run tests using CTest
-    - name: Test
-      working-directory: ${{github.workspace}}/build
-      run: ctest -C ${{env.BUILD_TYPE}} --output-on-failure
+      - name: Assemble and check the playable game
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path artifacts, artifacts/vendor | Out-Null
+          Copy-Item build/V2.0/Game.exe, V2.0/README.md -Destination artifacts
+          Copy-Item build/V2.0/data, V2.0/docs -Destination artifacts -Recurse
+          Copy-Item V2.0/vendor/json.LICENSE.txt -Destination artifacts/vendor
+          ./artifacts/Game.exe --check
 
-    - name: Prepare Artifacts
-      run: |
-        mkdir "${{github.workspace}}/artifacts"
-        copy "${{github.workspace}}\\build\\Game.exe" "${{github.workspace}}\\artifacts\\Game.exe"
-        xcopy /E /I "${{github.workspace}}\\assets" "${{github.workspace}}\\artifacts\\assets"
-
-    - name: Upload Artifacts
-      uses: actions/upload-artifact@v4
-      with:
-        name: game-build
-        path: ${{github.workspace}}/artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-build
+          path: artifacts/
+          if-no-files-found: error

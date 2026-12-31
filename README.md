@@ -1,53 +1,44 @@
-## 项目名称
+# 九州仙途
 
-九州仙途 - 仙侠风格/箱庭RPG/MUD游戏
+《2024 年夏·程序设计基础实践》21 组的修仙 MUD 与卡牌游戏。你是小错峰唯一的关门弟子，带着一张请帖下山，在汉字地图里寻路、问话、学功法。斗法时看对手的下一招，再决定是多打一张牌，还是留灵力护身。
 
-## 概述
+**[下载 v2.0 Windows x64 完整包](https://github.com/jstar0/CppGame/releases/download/v2.0/Jiuzhou-v2.0-Windows-x64.zip)**　·　[发行说明](https://github.com/jstar0/CppGame/releases/tag/v2.0)　·　[游戏手册](V2.0/README.md)
 
-《九州仙途》是一款基于C++开发的仙侠风格箱庭RPG游戏。游戏中玩家可以自由探索游戏世界，与NPC互动并完成任务，购买装备和道具，参与多人游戏模式等。游戏采用自研TUI系统。欢迎体验。
+完整解压，进入 `V2.0`，双击 `Game.exe`。请把 `data` 和程序放在一起。新版无需管理员权限，存档写在 `save` 中。终端至少需要 80 列 × 24 行，推荐 101 列 × 42 行。
 
-## 游戏特点
+![沈停舟在上方出剑，玩家在下方选择土阵壁](V2.0/docs/战斗预览-小窗口.png)
 
-- 自研TUI系统
-- 卡组构筑玩法
-- 箱庭式RPG玩法
-- 3500+行代码，打造完备的仙侠体系！
-- 5000+字的剧情演出！
+## 从哪里开始
 
-## 运行游戏
+- **初次游玩**　标题按 `1` 开始，输入姓名并验灵。按 `G` 找主线，按 `M` 找木人练牌，按 `H` 查操作。也可以按 `/` 输入 `看`、`去 师父` 或 `出 铸铁`。
+- **直接玩第三章《春风不度》**　标题按两次 `3`，选择白龙案的证词，取名后用 `A / D` 换灵根。试章与正篇分别存档。
+- **导入一代进度**　把旧版的 `save.data` 复制到 `V2.0/save/legacy.data`，在标题按 `4`。一代没有完整任务记录，导入时会根据落点推断进度。请保留原存档。
+- **调整场景**　标题按 `5` 打开终端编辑器，按 `B` 选择地图组件，按 `P` 换战斗形象。回车绑定，按 `Q` 校验并保存。
 
-请从项目Release页面下载最新版本的游戏。解压后运行`Game.exe`即可开始游戏。
+二代包含序章和三章主线、31 间房、65 张可收集功法、13 种灵根与 32 名对手。金系叠攻势，土系叠守势。牌框底边列出灵根加成，绿色数字已经算入加成。
 
-注意，游戏需要**在Windows环境下**运行。**`Game.exe`需要使用管理员权限运行，否则会偶现界面Bug。**
+| 想了解的内容 | 入口 |
+| --- | --- |
+| 灵根、境界和构筑 | [小错峰弟子手册](V2.0/docs/小错峰弟子手册.md) · [功法图鉴](V2.0/docs/功法图鉴.md) |
+| 战斗画面与人物 | [白龙战](V2.0/docs/战斗预览.png) · [斗法小像](V2.0/docs/斗法小像.png) |
+| 完整剧情与分支，含剧透 | [第三章独立文稿](V2.0/docs/第三章%20春风不度.md) · [行路图与分支](V2.0/docs/行路图与分支.md) |
+| 地图、人物绑定和构建 | [场景编辑与构建](V2.0/docs/场景编辑与构建.md) |
 
-## 编译游戏
+## 从源码构建
 
-### 自行编译
+Windows 下使用 C++17。装有 MinGW-w64 g++ 时，可以直接运行 [V2.0/build.cmd](V2.0/build.cmd)，通过测试后会在 `V2.0` 内生成 `Game.exe`。也可以从仓库根目录构建二代。
 
-- Clone本项目到本地。
+```powershell
+cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS_RELEASE=-O2 -DNDEBUG"
+cmake --build build --parallel 4
+ctest --test-dir build --output-on-failure
+.\build\V2.0\Game.exe
+```
 
-- 使用CMake编译项目。
+[Windows 自动构建](https://github.com/jstar0/CppGame/actions/workflows/cmake-single-platform.yml)会执行测试，并提供带数据目录的 `game-build` 下载包。
 
-- 编译完成后，记得将`assets`文件夹置于游戏程序同目录，运行`Game.exe`即可开始游戏。
+## 课程原版
 
-*请确保您的编译环境是Windows，且支持C++17标准。*
+一代的 `src`、`include` 和 `assets` 保留在仓库根目录。可下载 [v1.0](https://github.com/jstar0/CppGame/releases/tag/v1.0)，或配置 CMake 时指定 `-DCPPGAME_LEGACY=ON` 并使用单独的构建目录。一代程序使用 `assets`。非 CMake 版本见 [non-cmake 分支](https://github.com/jstar0/CppGame/tree/non-cmake)。
 
-### 下载CI构建
-
-您也可以直接从*GitHub Actions中的CI构建*，下载最新版本的游戏。
-
- [![CMake on a single platform](https://github.com/jstar0/CppGame/actions/workflows/cmake-single-platform.yml/badge.svg)](https://github.com/jstar0/CppGame/actions/workflows/cmake-single-platform.yml)
-
-从最新的CI构建中下载游戏，只需要找到`Artifacts`，然后下载`game-build`，解压即可游玩。
-
-### 非CMake编译
-
-请查看分支`non-cmake`，其中包含了非CMake编译的代码和说明。
-
-## 贡献
-
-欢迎对该项目进行贡献。如果您发现了任何问题或有改进建议，请提交问题或拉取请求。
-
-## 版权和许可
-
-本项目由 *《2024年夏·程序设计基础实践》21组版权所有* 。请勿抄袭或滥用该项目。
+欢迎提交问题和拉取请求。原作由《2024 年夏·程序设计基础实践》21 组版权所有，请勿抄袭或滥用。二代使用的第三方 JSON 库附有 [MIT 许可](V2.0/vendor/json.LICENSE.txt)。

@@ -1,0 +1,5 @@
+/build/
+/save/
+/Game.exe
+*.o
+*.log

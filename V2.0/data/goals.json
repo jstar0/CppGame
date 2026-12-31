@@ -1,0 +1,23 @@
+[
+  {"need":"!master","target":"master","text":"去小错峰见一见师父。"},
+  {"need":"!yu","target":"yu","text":"把校庆请帖交给广场的年轻修士。"},
+  {"need":"!door","target":"door","text":"向南走，打破接待室的牢门。"},
+  {"need":"!night","target":"night","text":"经长生湖往西，登藏经阁二层取主殿腰牌。"},
+  {"need":"!zhuo","target":"zhuo","text":"经广场往西，去主殿找浊浪居士。"},
+  {"need":"!leaveSouth","target":"leaveSouth","text":"整顿牌组，由主殿东行求医。"},
+  {"need":"!porter","target":"porter","text":"向大洋法门的话事人打听医师。"},
+  {"need":"!board","target":"board","text":"乘东方红三号北上。"},
+  {"need":"!doctor","target":"doctor","text":"找夏思瑾看一看鱼毒。"},
+  {"need":"!storm","target":"storm","text":"到甲板察看风浪。"},
+  {"need":"!shrimp","target":"shrimp","text":"击退虾兵，打听修士们的下落。"},
+  {"need":"!crab","target":"crab","text":"到水牢找蟹将，拼合鳞符。"},
+  {"need":"!dragon","target":"dragon","text":"去龙宫内殿找白龙。可先到海市调息。"},
+  {"need":"!north","target":"north","text":"回到仙舟，继续前往北方。"},
+  {"need":"!arrival","target":"arrival","text":"到北津渡找船夫上岸。"},
+  {"need":"!pharmacy","target":"pharmacy","text":"往西到回春堂，把药送交温小满。"},
+  {"need":"!counter","target":"counter","text":"到钟楼找报数仙官，取落闸铜销。"},
+  {"need":"!keeper","target":"keeper","text":"去闸心找沈停舟。先寻铜锣和故道，可多一条救人之路。"},
+  {"need":"!epilogue","target":"epilogue","text":"去回春堂喝碗热药。"},
+  {"need":"!ascend","target":"trial","text":"三章已完。问道台可继续修炼，百级引天雷渡劫。"},
+  {"need":"ascend","target":"trial","text":"已渡天劫。可在问道台再战心魔。"}
+]

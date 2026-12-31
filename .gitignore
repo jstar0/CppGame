@@ -1,3 +1,6 @@
 .vscode/
 *.exe
 build/
+/artifacts/
+/九州仙途-V2.0-TUI.zip
+/九州仙途-V2.0-TUI.zip.tmp
