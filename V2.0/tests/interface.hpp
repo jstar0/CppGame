@@ -281,7 +281,7 @@ inline void cardPreviews(const Catalog& db) {
             ok(e.reason.empty()&&e.chain,"未能预览相生 "+c.name);
             Frame f({80,24});drawGame(f,g);
             auto out=f.plain();
-            auto visible=[&](const string& s){ok(out.find(s)!=string::npos,c.name+" 预告缺字 "+s);};
+            auto visible=[&out,&name=c.name](const string& s){ok(out.find(s)!=string::npos,name+" 预告缺字 "+s);};
             visible(c.name+" "+c.element+" +");
             if(!e.rootBonus.empty()) visible(e.rootBonus);
             int columns=Layout(f).split-Layout(f).half-5;

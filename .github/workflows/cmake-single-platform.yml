@@ -1,4 +1,4 @@
-name: Windows TUI
+name: Jiuzhou TUI
 
 on:
   push:
@@ -39,4 +39,41 @@ jobs:
         with:
           name: game-build
           path: artifacts/
+          if-no-files-found: error
+
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure and build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPython3_EXECUTABLE="$(command -v python3)"
+          cmake --build build --parallel 4
+
+      - name: Test campaign, data and interactive terminal
+        run: |
+          ctest --test-dir build -R '^terminal_input$' --no-tests=error --output-on-failure
+          ctest --test-dir build -E '^terminal_input$' --no-tests=error --output-on-failure
+
+      - name: Package and verify the extracted game
+        run: |
+          mkdir -p Jiuzhou/vendor verify
+          cp build/V2.0/Game V2.0/README.md Jiuzhou/
+          cp -R build/V2.0/data V2.0/docs Jiuzhou/
+          cp V2.0/vendor/json.LICENSE.txt Jiuzhou/vendor/
+          tar -czf Jiuzhou.tar.gz Jiuzhou
+          tar -xzf Jiuzhou.tar.gz -C verify
+          ./verify/Jiuzhou/Game --check
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-${{ runner.os }}-${{ runner.arch }}
+          path: Jiuzhou.tar.gz
           if-no-files-found: error

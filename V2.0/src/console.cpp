@@ -13,7 +13,11 @@
 #include <termios.h>
 #include <poll.h>
 #include <sys/ioctl.h>
-#include <limits.h>
+#include <cerrno>
+#include <filesystem>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
 #endif
 namespace jz {
 Frame::Frame(Size size):buffer(std::clamp(size.w,1,101)*std::clamp(size.h,1,42)),
@@ -182,17 +186,28 @@ class NativeTerminal final:public Terminal {
     termios original{};
     void send(const string& s) {std::cout<<s<<std::flush;}
     int readKey() {
+        // Check the window even while idle. No process-wide signal handler needed.
+        pollfd fds{STDIN_FILENO,POLLIN,0};
+        for(;;) {
+            auto current=size();
+            if(std::clamp(current.w,1,101)!=lastWidth ||
+               std::clamp(current.h,1,42)!=int(last.size())) return Resize;
+            int status=::poll(&fds,1,150);
+            if(status>0) break;
+            if(status<0 && errno!=EINTR) return EndInput;
+        }
         unsigned char c=0;
         if(::read(0,&c,1)!=1||c==3||c==4) return EndInput;
         if(c=='\n') return Enter;
         if(c==127) return Backspace;
         if(c==Escape) {
-            string seq;pollfd fds{0,POLLIN,0};
+            string seq;
             while(seq.size()<6&&::poll(&fds,1,30)>0&&::read(0,&c,1)==1) {
-                seq+=char(c);if((c>='A'&&c<='Z')||c=='~') break;
+                seq+=char(c);if(seq.size()>1 && c>=0x40 && c<=0x7e) break;
             }
             static const map<string,int> codes={{"[A",Up},{"[B",Down},{"[C",Right},{"[D",Left},
-                {"[H",Home},{"[F",End},{"[5~",PageUp},{"[6~",PageDown},{"[3~",Delete}};
+                {"OA",Up},{"OB",Down},{"OC",Right},{"OD",Left},{"OH",Home},{"OF",End},
+                {"[1~",Home},{"[4~",End},{"[H",Home},{"[F",End},{"[5~",PageUp},{"[6~",PageDown},{"[3~",Delete}};
             auto it=codes.find(seq);return it==codes.end()?Escape:it->second;
         }
         if(c<128) return c;
@@ -217,9 +232,11 @@ public:
             return;
         }
 #else
-        if(tcgetattr(0,&original)<0) throw std::runtime_error("请从终端启动。");
-        auto raw=original;raw.c_lflag&=~(ICANON|ECHO|ISIG);raw.c_cc[VMIN]=1;raw.c_cc[VTIME]=0;
-        tcsetattr(0,TCSAFLUSH,&raw);
+        if(!isatty(STDOUT_FILENO)||tcgetattr(STDIN_FILENO,&original)<0)
+            throw std::runtime_error("请从终端启动。文本预览请用 --preview。");
+        auto raw=original;raw.c_iflag&=~(IXON|ISTRIP);
+        raw.c_lflag&=~(ICANON|ECHO|ISIG|IEXTEN);raw.c_cc[VMIN]=1;raw.c_cc[VTIME]=0;
+        if(tcsetattr(0,TCSAFLUSH,&raw)<0) throw std::runtime_error("无法设置终端输入模式。");
 #endif
         send("\x1b[?1049h\x1b[?25l\x1b[?7l\x1b[0m\x1b[2J\x1b[H");
     }
@@ -286,11 +303,22 @@ void enterGameFolder(const char* argv0) {
     if(!SetCurrentDirectoryW(file.substr(0,file.find_last_of(L"\\/")).c_str()))
         throw std::runtime_error("无法切换到游戏目录。");
 #else
-    char resolved[PATH_MAX]{};
-    if(realpath(argv0,resolved)) {
-        string path=resolved;
-        if(chdir(path.substr(0,path.rfind('/')).c_str())) throw std::runtime_error("无法切换到游戏目录。");
-    }
+    // argv[0] may be a bare command found through PATH.
+    namespace fs=std::filesystem;
+    fs::path file=argv0;
+#if defined(__APPLE__)
+    uint32_t length=0;
+    _NSGetExecutablePath(nullptr,&length);
+    vector<char> path(length);
+    if(_NSGetExecutablePath(path.data(),&length)!=0)
+        throw std::runtime_error("无法确定游戏目录。");
+    file=path.data();
+#elif defined(__linux__)
+    std::error_code error;
+    auto path=fs::read_symlink("/proc/self/exe",error);
+    if(!error) file=path;
+#endif
+    fs::current_path(fs::canonical(file).parent_path());
 #endif
 }
 void printText(const string& data) {

@@ -4,7 +4,9 @@
 
 **[下载 v2.0 Windows x64 完整包](https://github.com/jstar0/CppGame/releases/download/v2.0/Jiuzhou-v2.0-Windows-x64.zip)**　·　[发行说明](https://github.com/jstar0/CppGame/releases/tag/v2.0)　·　[游戏手册](V2.0/README.md)
 
-完整解压，进入 `V2.0`，双击 `Game.exe`。请把 `data` 和程序放在一起。新版无需管理员权限，存档写在 `save` 中。终端至少需要 80 列 × 24 行，推荐 101 列 × 42 行。
+Windows 完整解压，进入 `V2.0`，双击 `Game.exe`。请把 `data` 和程序放在一起。新版无需管理员权限，存档写在 `save` 中。终端至少需要 80 列 × 24 行，推荐 101 列 × 42 行。
+
+在 **macOS 和 Linux** 上，按下方的[构建步骤](#从源码构建)编译，在终端运行 `./build/V2.0/Game`。
 
 ![沈停舟在上方出剑，玩家在下方选择土阵壁](V2.0/docs/战斗预览-小窗口.png)
 
@@ -26,6 +28,21 @@
 
 ## 从源码构建
 
+### macOS 和 Linux
+
+使用 CMake 3.16 以上和支持 C++17 的编译器。macOS 可使用 Xcode Command Line Tools 和 Homebrew 的 `cmake`。Debian / Ubuntu 可安装 `build-essential cmake python3`。Python 3 仅用于终端交互测试。进入仓库根目录运行以下命令。
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel 4
+(cd build && ctest --output-on-failure)
+./build/V2.0/Game
+```
+
+程序从自身所在目录读取 `data`、写入 `save`。需要移动游戏时请一起复制。运行 `./build/V2.0/Game --preview battle small` 可以在非交互环境查看战斗画面。
+
+### Windows
+
 Windows 下使用 C++17。装有 MinGW-w64 g++ 时，可以直接运行 [V2.0/build.cmd](V2.0/build.cmd)，通过测试后会在 `V2.0` 内生成 `Game.exe`。也可以从仓库根目录构建二代。
 
 ```powershell
@@ -35,7 +52,9 @@ ctest --test-dir build --output-on-failure
 .\build\V2.0\Game.exe
 ```
 
-[Windows 自动构建](https://github.com/jstar0/CppGame/actions/workflows/cmake-single-platform.yml)会执行测试，并提供带数据目录的 `game-build` 下载包。
+### 自动构建
+
+[GitHub Actions](https://github.com/jstar0/CppGame/actions/workflows/cmake-single-platform.yml)在 Windows、macOS 和 Ubuntu 上构建并测试二代。Windows 下载包名为 `game-build`。macOS 和 Linux 请按系统和架构选择 `game-系统-架构`，解压下载包后运行 `tar -xzf Jiuzhou.tar.gz`，再执行 `./Jiuzhou/Game`。
 
 ## 课程原版
 
